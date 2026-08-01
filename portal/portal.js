@@ -1,9 +1,23 @@
 fetch('../assets/iconkit-data.json').then(r => r.json()).then(loadRobotAnimations).catch(() => {
-    console.warn('assets/iconkit-data.json not found — robot/spider poses will use approximations');
+    console.warn('assets/iconkit-data.json not found');
 });
 
 let currentIconPayload = null;
 let portalRenderer = null;
+let API_BASE = "";
+
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const res = await fetch("https://iconsgallery.pages.dev/assets/API_BASE.txt");
+        if (res.ok) {
+            API_BASE = (await res.text()).trim();
+        } else {
+            console.warn("Failed to load API_BASE.txt");
+        }
+    } catch (err) {
+        console.error("Error fetching API_BASE.txt:", err);
+    }
+});
 
 document.addEventListener('DOMContentLoaded', () => {
     setupUploadZone();
@@ -85,7 +99,7 @@ async function processGdicon(file) {
 async function checkBanStatus(uuid) {
     if (!uuid) return null;
     try {
-        const res = await fetch('https://expiration-hit-supplier-manufacturer.trycloudflare.com/api/banned-users', {
+        const res = await fetch(`${API_BASE}/api/banned-users`, {
             headers: { 'ngrok-skip-browser-warning': 'true' }
         });
         if (!res.ok) return null;
@@ -133,7 +147,7 @@ async function submitToServer() {
         const formData = new FormData();
         formData.append("iconData", currentIconPayload.file);
         
-        const response = await fetch("https://expiration-hit-supplier-manufacturer.trycloudflare.com/api/submit", { 
+        const response = await fetch(`${API_BASE}/api/submit`, { 
             method: "POST", 
             body: formData 
         });
