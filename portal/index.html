@@ -67,6 +67,15 @@
         </div>
     </div>
 
+    <div class="popup-overlay active" id="guidelinesPopup">
+        <div class="popup-box" style="max-width: 900px; width: 95%;">
+            <button class="popup-close" id="btnCloseGuidelines"></button>
+            <h2 class="popup-title font-golden">Submission Guidelines</h2>
+            <div id="guidelinesContent" class="font-helvetica" style="overflow-y: auto; max-height: 50vh; text-align: left; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 8px; border: 4px solid rgba(0,0,0,0.3);">
+            </div>
+        </div>
+    </div>
+
     <div class="popup-overlay" id="feedbackPopup">
         <div class="popup-box" style="max-width: 600px;">
             <button class="popup-close" id="btnCloseFeedback"></button>
@@ -78,6 +87,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="../iconRenderer.js"></script>
+    <script src="../guidelines.js"></script>
     <script src="portal.js"></script>
 </body>
 </html>

@@ -20,6 +20,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('guidelinesContent').innerHTML = parseMarkdown(guidelinesText);
+
+    document.getElementById('btnCloseGuidelines').addEventListener('click', () => {
+        document.getElementById('guidelinesPopup').classList.remove('active');
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
     setupUploadZone();
     document.getElementById('btnFinalSubmit').addEventListener('click', submitToServer);
     document.getElementById('btnCloseFeedback').addEventListener('click', () => {
