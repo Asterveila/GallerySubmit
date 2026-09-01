@@ -1,5 +1,5 @@
 fetch('assets/iconkit-data.json').then(r => r.json()).then(loadRobotAnimations).catch(() => {
-    console.warn('assets/iconkit-data.json not found — robot/spider poses will use approximations');
+    console.warn('assets/iconkit-data.json not found. robot/spider poses will use approximations');
 });
 
 let uploadedPng = null;
@@ -24,29 +24,117 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btnCloseGuidelines').addEventListener('click', () => {
         document.getElementById('guidelinesPopup').classList.remove('active');
     });
+
+    document.getElementById('btnAckSpaceWarning').addEventListener('click', () => {
+        document.getElementById('spaceWarningPopup').classList.remove('active');
+    });
+    document.getElementById('btnCloseSpaceWarning').addEventListener('click', () => {
+        document.getElementById('spaceWarningPopup').classList.remove('active');
+    });
+
+    document.getElementById('btnAckProjectWarning').addEventListener('click', () => {
+        document.getElementById('projectFileWarningPopup').classList.remove('active');
+    });
+    document.getElementById('btnCloseProjectWarning').addEventListener('click', () => {
+        document.getElementById('projectFileWarningPopup').classList.remove('active');
+    });
 });
 
+function checkFilenameForSpaces(file) {
+    if (file && file.name.includes(' ')) {
+        document.getElementById('spaceWarningFilename').textContent = `File: "${file.name}"`;
+        document.getElementById('spaceWarningPopup').classList.add('active');
+    }
+}
+
 function setupFileDropZones() {
-    setupDropZone('pngDropZone', 'pngUpload', '.png', false, files => {
-        uploadedPng = files[0];
+    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isMobileDevice) {
+        // attempt at fixing the random "43867438.png" filenames from mobile submissions
+        document.getElementById('pngUpload').removeAttribute('accept');
+    }
+
+    setupDropZone('pngDropZone', 'pngUpload', isMobileDevice ? '' : '.png', false, async files => {
+        const file = files[0];
+
+        if (!(await isValidPngFile(file))) {
+            const errBox = document.getElementById('validationErrors');
+            errBox.style.display = 'block';
+            errBox.innerHTML = `<p class="error-item">⚠ "${escapeHtml(file.name)}" doesn't look like a valid PNG file. Please pick your actual PNG spritesheet.</p>`;
+            return;
+        }
+
+        uploadedPng = file;
         document.getElementById('pngDropLabel').innerHTML =
-            `<span class="drop-icon">✅</span><span><strong>${escapeHtml(files[0].name)}</strong> ready</span>`;
+            `<span class="drop-icon">✅</span><span><strong>${escapeHtml(file.name)}</strong> ready</span>`;
+        checkFilenameForSpaces(file);
         tryPreview();
     });
 
     setupDropZone('plistDropZone', 'plistUpload', '.plist', false, files => {
-        uploadedPlist = files[0];
+        const file = files[0];
+        uploadedPlist = file;
         document.getElementById('plistDropLabel').innerHTML =
-            `<span class="drop-icon">✅</span><span><strong>${escapeHtml(files[0].name)}</strong> ready</span>`;
+            `<span class="drop-icon">✅</span><span><strong>${escapeHtml(file.name)}</strong> ready</span>`;
+        checkFilenameForSpaces(file);
         tryPreview();
     });
 
     setupDropZone('projectDropZone', 'projectUpload', '', true, files => {
         if (!files || files.length === 0) return;
-        uploadedProjectFiles = files;
+        const { valid, invalid } = splitProjectFilesByExtension(files);
+
+        if (invalid.length > 0) {
+            showProjectFileWarning(invalid);
+        }
+
+        if (valid.length === 0) return;
+        uploadedProjectFiles = valid;
         document.getElementById('projectDropLabel').innerHTML =
-            `<span class="drop-icon">✅</span><span><strong>${files.length} file(s)</strong> attached</span>`;
+            `<span class="drop-icon">✅</span><span><strong>${valid.length} file(s)</strong> attached</span>`;
     });
+}
+
+// PNG file signature (magic bytes): 89 50 4E 47 0D 0A 1A 0A
+async function isValidPngFile(file) {
+    try {
+        const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+        const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+        return sig.every((b, i) => header[i] === b);
+    } catch (err) {
+        console.warn('Could not verify PNG signature:', err);
+        return true; // don't block the user over a read failure
+    }
+}
+
+function checkFilenameForSpaces(file) {
+    if (file && file.name.includes(' ')) {
+        document.getElementById('spaceWarningFilename').textContent = `File: "${file.name}"`;
+        document.getElementById('spaceWarningPopup').classList.add('active');
+    }
+}
+
+const ALLOWED_PROJECT_EXTENSIONS = [
+    '.psd', '.pdn', '.svg', '.fla', '.xcf', '.ai', '.clip',
+    '.sai', '.sai2', '.kra', '.procreate', '.aep', '.psb'
+];
+
+function splitProjectFilesByExtension(files) {
+    const valid = [];
+    const invalid = [];
+    for (const f of files) {
+        const name = f.name.toLowerCase();
+        const ok = ALLOWED_PROJECT_EXTENSIONS.some(ext => name.endsWith(ext));
+        (ok ? valid : invalid).push(f);
+    }
+    return { valid, invalid };
+}
+
+function showProjectFileWarning(invalidFiles) {
+    document.getElementById('projectWarningFileList').textContent =
+        invalidFiles.map(f => f.name).join(', ');
+    document.getElementById('projectFileWarningPopup').classList.add('active');
 }
 
 function setupDropZone(zoneId, inputId, acceptExt, allowMultiple, onFiles) {
@@ -249,6 +337,8 @@ async function generateGdicon() {
         return;
     }
     errBox.style.display = 'none';
+
+    document.getElementById('guidelinesPopup').classList.add('active');
 
     const btn = document.getElementById('generateBtn');
     btn.disabled = true;

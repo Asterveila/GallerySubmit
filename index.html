@@ -223,6 +223,36 @@
         </div>
     </div>
 
+    <div class="popup-overlay" id="spaceWarningPopup">
+        <div class="popup-box" style="max-width: 600px; width: 95%;">
+            <button class="popup-close" id="btnCloseSpaceWarning"></button>
+            <h2 class="popup-title font-golden">Spaces In Filename!</h2>
+
+            <div class="font-helvetica" style="text-align: left; line-height: 1.5;">
+                <p id="spaceWarningFilename" style="margin-bottom: 10px; color: #fbff00;"></p>
+                <p style="margin-bottom: 10px;">Spaces in a PNG or PLIST filename are a common cause of icons potentially breaking in-game, it is recommended to avoid them and use underscores ("_") instead. Have you actually tested this icon in Geometry Dash with these exact files, and confirmed it loads correctly?</p>
+                <p>If you think this is an error, your filename seems fine and the icon loads correctly in the game, please contact an admin about this. You can choose to submit the icon as normal, but if it's broken, we WILL reject it.</p>
+            </div>
+
+            <button class="gd-btn btn-blue font-pusab" id="btnAckSpaceWarning" style="margin-top: 15px;">Understood, Continue</button>
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="projectFileWarningPopup">
+        <div class="popup-box" style="max-width: 600px; width: 95%;">
+            <button class="popup-close" id="btnCloseProjectWarning"></button>
+            <h2 class="popup-title font-golden">Unrecognized Project File</h2>
+
+            <div class="font-helvetica" style="text-align: left; line-height: 1.5;">
+                <p id="projectWarningFileList" style="margin-bottom: 10px; color: #fbff00;"></p>
+                <p style="margin-bottom: 10px;">These file(s) don't match any of the common project file formats we accept (.psd, .pdn, .svg, .fla, etc.), so they haven't been attached to your submission.</p>
+                <p>If you're trying to submit a legitimate project file in a less common format, please contact an admin to let them know so we can whitelist it.</p>
+            </div>
+
+            <button class="gd-btn btn-blue font-pusab" id="btnAckProjectWarning" style="margin-top: 15px;">Understood</button>
+        </div>
+    </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="iconRenderer.js"></script>
