@@ -292,7 +292,7 @@ function updatePreviewLabels() {
     document.getElementById('previewIconAuthor').textContent = 'by ' + author;
 }
 
-async function buildMetaFromForm() {
+function buildMetaFromForm() {
     const isCollab = document.getElementById('isCollabCheck').checked;
     const collabRaw = document.getElementById('collabWith').value;
     const collabWith = isCollab
@@ -308,8 +308,6 @@ async function buildMetaFromForm() {
         description: document.getElementById('descInput').value.trim(),
         format: document.getElementById('formatSelect').value,
         creationDate: new Date().toISOString(),
-        uuid: await generateFingerprintv2(),
-        legacyUuid: generateLegacyUUID(),
         hasProjectFiles: document.getElementById('hasProjectFilesCheck').checked && uploadedProjectFiles.length > 0,
         colors: [{
             p1: document.getElementById('col1Input').value,
@@ -376,7 +374,9 @@ function registerFingerprint(uuid) {
 }
 
 async function generateGdicon() {
-    const meta = await buildMetaFromForm();
+    const meta = buildMetaFromForm();
+    meta.uuid = await generateFingerprintv2();
+    meta.legacyUuid = generateLegacyUUID();
     const errors = validate(meta);
 
     const errBox = document.getElementById('validationErrors');
