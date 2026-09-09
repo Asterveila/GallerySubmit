@@ -2,6 +2,16 @@ fetch('assets/iconkit-data.json').then(r => r.json()).then(loadRobotAnimations).
     console.warn('assets/iconkit-data.json not found. robot/spider poses will use approximations');
 });
 
+let API_BASE = "";
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const res = await fetch("https://iconsgallery.pages.dev/assets/API_BASE.txt");
+        if (res.ok) API_BASE = (await res.text()).trim();
+    } catch (err) {
+        console.error("Error fetching API_BASE.txt:", err);
+    }
+});
+
 let uploadedPng = null;
 let uploadedPlist = null;
 let uploadedProjectFiles = [];
@@ -282,7 +292,7 @@ function updatePreviewLabels() {
     document.getElementById('previewIconAuthor').textContent = 'by ' + author;
 }
 
-function buildMetaFromForm() {
+async function buildMetaFromForm() {
     const isCollab = document.getElementById('isCollabCheck').checked;
     const collabRaw = document.getElementById('collabWith').value;
     const collabWith = isCollab
@@ -298,7 +308,8 @@ function buildMetaFromForm() {
         description: document.getElementById('descInput').value.trim(),
         format: document.getElementById('formatSelect').value,
         creationDate: new Date().toISOString(),
-        uuid: generateDeviceUUID(),
+        uuid: await generateFingerprintv2(),
+        legacyUuid: generateLegacyUUID(),
         hasProjectFiles: document.getElementById('hasProjectFilesCheck').checked && uploadedProjectFiles.length > 0,
         colors: [{
             p1: document.getElementById('col1Input').value,
@@ -319,7 +330,7 @@ function validate(meta) {
     return errors;
 }
 
-function generateDeviceUUID() {
+function generateLegacyUUID() {
     const str = `${Intl.DateTimeFormat().resolvedOptions().timeZone}|${navigator.language}|${navigator.userAgent}`;
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -328,8 +339,44 @@ function generateDeviceUUID() {
     return Math.abs(hash).toString(16) + str.length.toString(16);
 }
 
+async function generateFingerprintv2() {
+    const parts = [];
+    try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.textBaseline = 'top';
+        ctx.font = "14px 'Arial'";
+        ctx.fillStyle = '#f60'; ctx.fillRect(125, 1, 62, 20);
+        ctx.fillStyle = '#069'; ctx.fillText('GalleryFP', 2, 15);
+        parts.push(canvas.toDataURL());
+    } catch { parts.push('no-canvas'); }
+    try {
+        const gl = document.createElement('canvas').getContext('webgl');
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        parts.push(dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : 'no-debug-ext');
+        parts.push(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'no-debug-ext');
+    } catch { parts.push('no-webgl'); }
+    parts.push(navigator.hardwareConcurrency || 0);
+    parts.push(navigator.deviceMemory || 0);
+    parts.push(`${screen.width}x${screen.height}x${screen.colorDepth}`);
+    parts.push(new Date().getTimezoneOffset());
+    parts.push(navigator.languages ? navigator.languages.join(',') : navigator.language);
+
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|')));
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function registerFingerprint(uuid) {
+    if (!API_BASE) return;
+    fetch(`${API_BASE}/api/register-fingerprint`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+        body: JSON.stringify({ uuid })
+    }).catch(() => {});
+}
+
 async function generateGdicon() {
-    const meta = buildMetaFromForm();
+    const meta = await buildMetaFromForm();
     const errors = validate(meta);
 
     const errBox = document.getElementById('validationErrors');
@@ -373,6 +420,8 @@ async function generateGdicon() {
 
         const blob = await zip.generateAsync({ type: 'blob' });
         const filename = sanitizeFilename(meta.iconName) + '.gdicon';
+
+        registerFingerprint(meta.uuid);
 
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
