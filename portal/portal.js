@@ -6,6 +6,9 @@ let currentIconPayload = null;
 let portalRenderer = null;
 let API_BASE = "";
 
+const isOnLockdown = true;
+const lockdownMessage = "Sorry! The Gallery is currently not accepting icon submissions. \n\nDue to the release of Geometry Dash Update 2.209, Geode, the Gallery mod as well as More Icons & Texture loader are not available for a huge chunk of the playerbase. \nAs such, we won't be accepting icon submissions for now, until Geode and all the relevant mods get ported over to 2.209. \n\nThe GALLERY itself is as operational as ever, though, and if you're still playing on 2.2081 via a backup, you can keep downloading your icons like usual!";
+
 document.addEventListener("DOMContentLoaded", async () => {
     try {
         const res = await fetch("https://iconsgallery.pages.dev/assets/API_BASE.txt");
@@ -20,6 +23,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (isOnLockdown) {
+        document.getElementById('guidelinesPopup').classList.remove('active');
+        return;
+    }
+
     document.getElementById('guidelinesContent').innerHTML = parseMarkdown(guidelinesText);
 
     document.getElementById('btnCloseGuidelines').addEventListener('click', () => {
@@ -28,7 +36,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (isOnLockdown) {
+        applyLockdown();
+        return;
+    }
+
     setupUploadZone();
+
     document.getElementById('btnFinalSubmit').addEventListener('click', submitToServer);
     document.getElementById('btnCloseFeedback').addEventListener('click', () => {
         document.getElementById('feedbackPopup').classList.remove('active');
@@ -41,6 +55,14 @@ document.addEventListener('DOMContentLoaded', () => {
         currentIconPayload = null;
     });
 });
+
+function applyLockdown() {
+    const box = document.querySelector('.portal-box');
+    box.innerHTML = `
+        <h2 class="popup-title font-golden" style="margin-top: -10px;">Lockdown!</h2>
+        <p class="font-pusab" style="font-size: 1.2rem; white-space: pre-line; -webkit-text-stroke: 4px black; paint-order: stroke fill; filter: drop-shadow(4px 3.5px 0px rgba(0, 0, 0, 0.3));">${escapeHtml(lockdownMessage)}</p>
+    `;
+}
 
 function setupUploadZone() {
     const zone = document.getElementById('gdiconDropZone');
@@ -143,7 +165,7 @@ function updateLabels(meta) {
 }
 
 async function submitToServer() {
-    if (!currentIconPayload) return;
+    if (isOnLockdown || !currentIconPayload) return;
 
     const btn = document.getElementById('btnFinalSubmit');
     const spinner = document.getElementById('loadingSpinner');
