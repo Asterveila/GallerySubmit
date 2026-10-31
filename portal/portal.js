@@ -6,7 +6,7 @@ let currentIconPayload = null;
 let portalRenderer = null;
 let API_BASE = "";
 
-const isOnLockdown = true;
+const isOnLockdown = false;
 const lockdownMessage = "Sorry! The Gallery is currently not accepting icon submissions. \n\nDue to the release of Geometry Dash Update 2.209, Geode, the Gallery mod as well as More Icons & Texture loader are not available for a huge chunk of the playerbase. \nAs such, we won't be accepting icon submissions for now, until Geode and all the relevant mods get ported over to 2.209. \n\nThe GALLERY itself is as operational as ever, though, and if you're still playing on 2.2081 via a backup, you can keep downloading your icons like usual!";
 
 document.addEventListener("DOMContentLoaded", async () => {
