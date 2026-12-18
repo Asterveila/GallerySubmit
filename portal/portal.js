@@ -6,7 +6,7 @@ let currentIconPayload = null;
 let portalRenderer = null;
 let API_BASE = "";
 
-const isOnLockdown = true;
+const isOnLockdown = false;
 const lockdownMessage = "Sorry! The Gallery is currently not accepting icon submissions. \n\nWe're currently undergoing a small maintenance, please be patient!";
 
 document.addEventListener("DOMContentLoaded", async () => {
